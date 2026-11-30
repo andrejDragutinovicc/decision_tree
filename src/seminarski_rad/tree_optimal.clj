@@ -60,7 +60,7 @@
 
 
     (reduce (fn [acc x] (conj acc
-                              {:column column :value (first x) :gain (inf-gain-compact total total-p (second x) (last x))})
+                              {:column column :value (first x) :gain (inf-gain-compact total total-p (second x) (last x))  })
               ) [] cumulative)))
 
 (defn min-gain
@@ -70,7 +70,13 @@
           (first questions) (rest questions)))
 
 (defn best-split [rows]
-  )
+  (let [total (count rows)
+        total-p (count (filter (fn [d] (= :yes (:survived d) ))rows))]
+    (reduce (fn [m x](let [t (min-gain (get-splits-from-column rows total total-p x)) ]
+                       (if (< (:gain m) (:gain t)) m t )
+                       ))
+            (min-gain (get-splits-from-column rows total total-p (first data/columns)))
+            (rest data/columns)) ))
 
 (defn leaf [rows]
   )
