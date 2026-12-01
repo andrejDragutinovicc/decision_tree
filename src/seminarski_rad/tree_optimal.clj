@@ -51,7 +51,8 @@
             [[] 0 0]
             f)))
 
-(defn get-splits-from-column
+
+(defn get-splits-from-column-numeric
   "Returning vector of questions like this question = {:column :age :value 30 :gain 208.90} for one column in a rows"
   [rows total total-p column]
 
@@ -63,11 +64,29 @@
                               {:column column :value (first x) :gain (inf-gain-compact total total-p (second x) (last x))  })
               ) [] cumulative)))
 
+(defn get-splits-from-column-categorical
+  "Returning all splits for categorical column"
+  [rows total total-p column]
+  (let [f (vec (frequencies (map column rows)))
+        f-p (frequencies (map column (filter (fn [x] (= :yes (data/target x)) ) rows  )))]
+
+
+    (reduce (fn [acc x] (conj acc
+                              {:column column :value (first x) :gain (inf-gain-compact total total-p (second x) (get f-p (first x) 0))}
+                              ) ) [] f )))
+
+(defn get-splits-from-column
+  "Choosing between numeric and categoric function"
+  [rows total total-p column]
+  (if (number? (column (first rows)) ) (get-splits-from-column-numeric rows total total-p column)
+                                       (get-splits-from-column-categorical rows total total-p column)))
+
 (defn min-gain
   "returning min value of a sequence of questions ex: question = {:column :age :value 30 :gain 208.90}"
   [questions]
   (reduce (fn [m x] (if (< (:gain x) (:gain m)) x m))
           (first questions) (rest questions)))
+
 
 (defn best-split [rows]
   (let [total (count rows)
@@ -79,23 +98,34 @@
             (rest data/columns)) ))
 
 (defn leaf [rows]
-  )
+  {:leaf true :n (count rows) :prediction (key (apply max-key val (frequencies (map data/target rows))))})
+
+(defn match-row
+  "Da li red ide u levu granu, po konvenciji iz cumulative-frequency"
+  [column value row]
+  (let [v (column row)]
+    (cond
+      (nil? v)        false
+      (number? value) (<= v value)
+      :else           (= v value))))
 
 (defn split-rows
   "docstring"
-  [question rows]
+  [column val rows]
+  (let [g (group-by #(match-row column val %) rows)]
+    [(vec (g true)) (vec (g false))])
   )
 
 (defn build-tree
   "Buillding the tree"
-  [rows]
+  [rows n]
   (let [b-split (best-split rows)]
-    (if (or (nil? b-split) (>= 0.1 (:gain b-split)))
+    (if (or (nil? b-split) (>= n 6))
       (leaf rows)
 
-      (let [[da ne] (split-rows (:question b-split) rows )]
+      (let [[da ne] (split-rows (:column b-split) (:value b-split) rows )]
         {
-         :question (:question b-split)
+
          :n (count rows)
-         :yes (build-tree da)
-         :no (build-tree ne)}))))
+         :yes (build-tree da (+ 1 n))
+         :no (build-tree ne (+ 1 n)) }))))
