@@ -1,5 +1,6 @@
 (ns seminarski-rad.tree-optimal
-  (:require [seminarski-rad.data :as data] ))
+  (:require [seminarski-rad.data :as data]
+            [criterium.core :as crit]))
 
 
 
@@ -67,7 +68,7 @@
 (defn get-splits-from-column-categorical
   "Returning all splits for categorical column"
   [rows total total-p column]
-  (let [f (vec (frequencies (map column rows)))
+  (let [f (remove (fn [x] (= (second x) total)) (frequencies (map column rows)))
         f-p (frequencies (map column (filter (fn [x] (= :yes (data/target x)) ) rows  )))]
 
 
@@ -78,7 +79,7 @@
 (defn get-splits-from-column
   "Choosing between numeric and categoric function"
   [rows total total-p column]
-  (if (number? (column (first rows)) ) (get-splits-from-column-numeric rows total total-p column)
+  (if (number? (column (first rows)) ) (butlast (get-splits-from-column-numeric rows total total-p column))
                                        (get-splits-from-column-categorical rows total total-p column)))
 
 (defn min-gain
@@ -92,10 +93,13 @@
   (let [total (count rows)
         total-p (count (filter (fn [d] (= :yes (:survived d) ))rows))]
     (reduce (fn [m x](let [t (min-gain (get-splits-from-column rows total total-p x)) ]
-                       (if (< (:gain m) (:gain t)) m t )
-                       ))
-            (min-gain (get-splits-from-column rows total total-p (first data/columns)))
-            (rest data/columns)) ))
+                       (cond
+                         (nil? t) m
+                         (nil? m) t
+                         (< (:gain m) (:gain t)) m
+                         :else t)))
+            nil
+            data/columns)))
 
 (defn leaf [rows]
   {:leaf true :n (count rows) :prediction (key (apply max-key val (frequencies (map data/target rows))))})
@@ -120,12 +124,13 @@
   "Buillding the tree"
   [rows n]
   (let [b-split (best-split rows)]
-    (if (or (nil? b-split) (>= n 6))
+    (if (or (nil? b-split) (>= n ))
       (leaf rows)
 
       (let [[da ne] (split-rows (:column b-split) (:value b-split) rows )]
         {
 
          :n (count rows)
+         :qestion b-split
          :yes (build-tree da (+ 1 n))
          :no (build-tree ne (+ 1 n)) }))))
