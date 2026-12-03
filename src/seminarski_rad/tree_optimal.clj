@@ -14,7 +14,7 @@
 (defn get-positiv
   "Returning a map with sorted key value"
   [rows column]
-  (into (sorted-map) (frequencies (map column (filter (fn [x] (= :yes (data/target x)) ) rows  )))))
+  (frequencies (map column (filter (fn [x] (= :yes (data/target x)) ) rows  ))))
 
 
 (defn counting-positivs-from-ds
@@ -124,13 +124,47 @@
   "Buillding the tree"
   [rows n]
   (let [b-split (best-split rows)]
-    (if (or (nil? b-split) (>= n ))
+    (if (or (nil? b-split) (>= n 6))
       (leaf rows)
 
       (let [[da ne] (split-rows (:column b-split) (:value b-split) rows )]
         {
 
          :n (count rows)
-         :qestion b-split
+         :question b-split
          :yes (build-tree da (+ 1 n))
          :no (build-tree ne (+ 1 n)) }))))
+
+(defn predict
+  "Predicting outcome of the row via trained tree"
+  [node row]
+  (if (some? (:leaf node))
+    (:prediction node)
+    (let [q (:question node)]
+      (if (match-row (:column q) (:value q) row)
+        (predict (:yes node) row)
+        (predict (:no node ) row)))))
+
+(defn sample
+  "Calculating probability for sample"
+  [n m s j]
+  (/ (- m s)
+     (+ 1 (- n j))))
+
+(defn split-train-test
+  "spliting rows into train and test groups with same persentage of the target class"
+  [rows p]
+  (let [total-p (count (filter #(= :yes (:survived %)) rows)  )
+        total-n (count (filter #(= :no (:survived %)) rows)  )
+        m-p (* total-p p)
+        m-n (* total-n p)
+        ]
+    (take 2 (reduce (fn [[test train s-p s-n j-p j-n ] x]
+              (if (= :yes (:survived x))
+                (if (< (rand) (sample total-p m-p s-p j-p))
+                  [(conj test x) train  (inc s-p) s-n (inc j-p) j-n]
+                  [test (conj train x)  s-p s-n (inc j-p) j-n])
+                (if (< (rand) (sample total-n m-n s-n j-n))
+                  [ (conj test x) train s-p (inc s-n) j-p (inc j-n)]
+                  [ test (conj train x) s-p s-n j-p (inc j-n)])))
+            [[] [] 0 0 1 1] rows))))
