@@ -102,7 +102,9 @@
             data/columns)))
 
 (defn leaf [rows]
-  {:leaf true :n (count rows) :prediction (key (apply max-key val (frequencies (map data/target rows))))})
+  (if (empty? rows) {}
+                    {:leaf true :n (count rows) :prediction (key (apply max-key val (frequencies (map data/target rows))))})
+  )
 
 (defn match-row
   "Da li red ide u levu granu, po konvenciji iz cumulative-frequency"
@@ -122,9 +124,16 @@
 
 (defn build-tree
   "Buillding the tree"
-  [rows n]
+
+  ([rows]
+   (build-tree rows 6 0))
+
+  ([rows m]
+   (build-tree rows m 0))
+
+  ([rows m n]
   (let [b-split (best-split rows)]
-    (if (or (nil? b-split) (>= n 6))
+    (if (or (nil? b-split) (>= n m))
       (leaf rows)
 
       (let [[da ne] (split-rows (:column b-split) (:value b-split) rows )]
@@ -132,8 +141,8 @@
 
          :n (count rows)
          :question b-split
-         :yes (build-tree da (+ 1 n))
-         :no (build-tree ne (+ 1 n)) }))))
+         :yes (build-tree da m (+ 1 n))
+         :no (build-tree ne m (+ 1 n)) })))))
 
 (defn predict
   "Predicting outcome of the row via trained tree"
@@ -156,8 +165,8 @@
   [rows p]
   (let [total-p (count (filter #(= :yes (:survived %)) rows)  )
         total-n (count (filter #(= :no (:survived %)) rows)  )
-        m-p (* total-p p)
-        m-n (* total-n p)
+        m-p (int (* total-p p))
+        m-n (int (* total-n p))
         ]
     (take 2 (reduce (fn [[test train s-p s-n j-p j-n ] x]
               (if (= :yes (:survived x))
@@ -168,3 +177,36 @@
                   [ (conj test x) train s-p (inc s-n) j-p (inc j-n)]
                   [ test (conj train x) s-p s-n j-p (inc j-n)])))
             [[] [] 0 0 1 1] rows))))
+
+(defn get-confusion-matrix
+  "returning Tp Tn Fp Fn matrix"
+  [tree test-ds]
+
+  (reduce (fn [[TP TN FP FN] x]
+            (let [p (predict tree x)
+                  actual (:survived x)]
+              (case [actual p]
+                [:yes :yes] [(inc TP) TN FP FN]
+                [:yes :no] [TP TN FP (inc FN)]
+                [:no :no] [TP (inc TN) FP FN]
+                [:no :yes] [TP TN (inc FP) FN])))
+          [0 0 0 0] test-ds))
+(defn classification-metrics
+  "Returning percisio, recall, accuracy, F1 metrics"
+  [confision]
+  (let [Tp (first confision)
+        Tn (second confision)
+        Fp (nth confision 2)
+        Fn (nth confision 3)
+        positiv (+ Tp Fn)
+        all (reduce + confision)
+        accuracy (/ (+ Tp Tn) all)
+        percision (/ Tp (+ Tp Fp))
+        recall (/ Tp positiv)]
+
+    {
+     :accuracy (double accuracy)
+     :percision (double percision)
+     :recall (double recall)
+     :f1 (* 2.0 (/ (* percision recall) (+ percision recall)))
+     }))
