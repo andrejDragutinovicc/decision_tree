@@ -42,7 +42,7 @@
 
 
 (defn cumulative-frequency
-  "From to vectors of sorted frequences and positive frequences we form vector of acumulative values from bouth"
+  "From two vectors of sorted frequences and positive frequences we form vector of acumulative values from bouth"
   [f p]
   (first
     (reduce (fn [[acc cum cum-p] [value cnt]]
@@ -161,7 +161,7 @@
      (+ 1 (- n j))))
 
 (defn split-train-test
-  "spliting rows into train and test groups with same persentage of the target class"
+  "spliting rows into train(1-p) and test(p) groups with same persentage of the target class"
   [rows p]
   (let [total-p (count (filter #(= :yes (:survived %)) rows)  )
         total-n (count (filter #(= :no (:survived %)) rows)  )
