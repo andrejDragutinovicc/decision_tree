@@ -1,6 +1,7 @@
 (ns seminarski-rad.tree-optimal
   (:require [seminarski-rad.data :as data]
-            [criterium.core :as crit]))
+            [criterium.core :as crit]
+            [seminarski-rad.tree :as oldTree]))
 
 
 
@@ -115,7 +116,7 @@
       (number? value) (<= v value)
       :else           (= v value))))
 
-(defn split-rows
+ (defn split-rows
   "docstring"
   [column val rows]
   (let [g (group-by #(match-row column val %) rows)]

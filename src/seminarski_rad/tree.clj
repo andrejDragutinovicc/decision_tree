@@ -1,5 +1,6 @@
 (ns seminarski-rad.tree
-  (:require [seminarski-rad.data :as data]))
+  (:require [seminarski-rad.data :as data]
+            [criterium.core :as crit]))
 
 (defn class-counts
   "Counting resolt"
@@ -82,7 +83,7 @@
     (sort (distinct (filter some? (map key rows)) )))
 
 (defn potencial-questions
-  "Giving a all possible questions for given rows"
+  "Giving an all possible questions for given rows"
   [rows]
 
   (for [column data/columns value (get-distinct-values rows column)]
@@ -116,13 +117,14 @@
 
 (defn build-tree
   "Building the tree out of the given rows"
-  [rows]
+  [rows n]
   (let [best (best-split rows)]
-    (if (or (nil? best) (>= 0.01 (:gain best)))
+    (if (or (nil? best) (>= 0.01 (:gain best)) (>= n 10))
       (leaf rows)
       (let [[da ne] (split-rows (:question best) rows)]
                    {
                     :question (:question best)
                     :n (count rows)
-                    :yes (build-tree da)
-                    :no (build-tree ne)}))))
+                    :yes (build-tree da (+ 1 n))
+                    :no (build-tree ne (+ 1 n))}))))
+
