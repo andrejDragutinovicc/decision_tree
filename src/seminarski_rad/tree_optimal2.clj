@@ -1,9 +1,8 @@
 (ns seminarski-rad.tree-optimal2
   (:require [seminarski-rad.data :as data]
-            [criterium.core :as crit])
-  (:import (javax.management MBeanTrustPermission)))
+            [criterium.core :as crit]))
 
-;Mv - Dict in form {:feature1 []-M1 :feature2 []-M2 ... :target []}
+;Mv - Dict in form {:feature1 []-M1 :feature2 []-M2 ... :target {}}
 
 ; Mi - Vector of dicts in form: [[v1, id] [v2 id] []...]. v1,v1.. is a sorted order of of the i-th feature
 ;and id is id of the row that that value is from;
@@ -67,8 +66,7 @@
           (if (and (seq v) (<= (first (first v)) val))
             (recur (rest v)
                    (conj rez (second (first v))))
-            (set rez)))
-    ))
+            (set rez)))))
 
 (defn form-l-categoric
   "From question and vector m  forming set l"
@@ -79,13 +77,15 @@
       (if (and (seq v) (= (first (first v)) val))
         (recur (rest v)
                (conj rez (second (first v))))
-        (set rez)))
-    ))
+        (set rez)))))
+
 
 (defn form-l [question mi]
   (if (number? (:value question))
     (form-l-numeric    (:value question) mi)
     (form-l-categoric (:value question) mi)))
+
+
 
 (defn split-mv
   "Returning vector in format [ {question} mvl mvr]"
@@ -98,8 +98,9 @@
                         mil (first s)
                         mir (second s)]
                        [(assoc mvl x mil) (assoc mvr x mir)] ))
-              [{} {}] data/columns) question)
-  ))
+              [{} {}] data/columns) question)))
+
+
 
 (defn train
   ([mv]
@@ -121,9 +122,7 @@
         :question question
         :left (train mvl d (inc i))
         :right (train mvr d (inc i))
-        })
-
-     )))
+        }))))
 
 
 
@@ -138,6 +137,4 @@
   ([rows d]
    (let [mv (get-mv rows)]
      (train mv d)
-     ))
-
-  )
+     )))

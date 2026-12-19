@@ -119,7 +119,7 @@
   "Building the tree out of the given rows"
   [rows n]
   (let [best (best-split rows)]
-    (if (or (nil? best) (>= 0.01 (:gain best)) (>= n 10))
+    (if (or (nil? best) (>= 0.01 (:gain best)) (>= n 6))
       (leaf rows)
       (let [[da ne] (split-rows (:question best) rows)]
                    {

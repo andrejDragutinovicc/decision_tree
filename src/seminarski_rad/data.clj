@@ -71,4 +71,9 @@
 (def columns [:pclass :sex :age :fare :embarked])
 (def target :survived)
 
+(defn load-data-no-nil
+  []
+
+  (filter (fn [x] (and (some? (:age x) ) (some? (:embarked x))) ) (load_data) ))
+
 
