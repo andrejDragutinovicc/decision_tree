@@ -49,11 +49,59 @@
     (if (empty m-target) {}
                          {:leaf true :n n :prediction (if (>= n-p (/ n 2)) 1 0) :probability (float (/ n-p n))})))
 
+(defn inf-gain-compact
+  "Calculating inf-gain with gini index but with simpify formula just with total, toatal+, l, l+"
+  [total total-p l l-p]
+  (let [l-n (- l l-p)
+        r-p (- total-p l-p)
+        r (- total l)
+        r-n (- r r-p)]
+    (+ (/ (double (* l-p l-n))
+          l)
+       (/ (double (* r-p r-n))
+          r))))
 
+(defn best-question-for-column
+  [m column target total total-p]
+  (loop [q-m nil
+         l 1
+         l-p (if (= (get target (second t) ) :yes) 1 0)
+         prev-value (first (first m))
+         ]
+    (if (= l total)
+      q-m
+      (let
+        [t (nth m l)
+         ]
+        (if (= (first t) prev-value)
+          (recur q-m (inc l) (if (= (get target (second t) ) :yes) (inc l-p) l-p ) prev-value)
+          (let [gini (inf-gain-compact total total-p l l-p)]
+            (cond
+              (or (nil? q-m) (< gini (:gain q-m))) (recur {:gain gini :column column :value prev-value}
+                                                          (inc l)
+                                                          (if (= (get target (second t) ) :yes) (inc l-p) l-p )
+                                                           (first t))
+              :else (recur q-m
+                           (inc l)
+                           (if (= (get target (second t) ) :yes) (inc l-p) l-p )
+                           (first t))
+               )))))))
+
+(defn count-positive [m]
+  )
 
 (defn find-best-question
   [mv]
-  )
+  (let [total (count ((first data/columns) mv))
+        total-p (count-positive ((first data/columns) mv))]
+    (reduce (fn [m x]
+            (let [q-m (x mv)
+                  q-t (best-question-for-column m x (data/target mv) total total-p)]
+              (cond
+                (nil? q-t) q-m
+                (nil? q-m) q-t
+                (< (:gain q-m) (:gain q-t)) q-m
+                :else q-t)))  []  data/columns)))
 
 
 
@@ -82,8 +130,8 @@
 
 (defn form-l [question mi]
   (if (number? (:value question))
-    (form-l-numeric    (:value question) mi)
-    (form-l-categoric (:value question) mi)))
+    (form-l-numeric    question mi)
+    (form-l-categoric question mi)))
 
 
 
