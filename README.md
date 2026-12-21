@@ -48,7 +48,61 @@ For benchmark tests we are going use a famous Titanic dataset from [GitHub](http
 `=> {:accuracy 0.7214, :percision 0.6364, :recall 0.7277, :f1 0.67898}`
 
 ### Conclusion 
-This implementation follows the "book" and implements it right away with brute force. We can say that its a Inefficient way with the overall time complexity O( (D*M*N^2), which is bad for usage but good for reference for next approaches.
+This implementation follows the "book" and implements it right away with brute force. We can say that its a Inefficient way with the overall time complexity O (D*M*N^2), which is bad for usage but good for reference for next approaches.
 
 
+## Secound, better, implemetation
 
+ ### Idea
+ The idea behind this implementation was to mathematically simplify gini formula in order to get better results. After multiple steps of modifying the formula I end up with this result. 
+
+ [Slika iz sveske]
+
+This formula doesn't calculate the exact value of gini, but it gave us an opportunity to compare all splits and get the best one without splitting each one. 
+
+### Implementation
+
+How it's done. In order to calculate the value of the split we just need to constant values, total (#total rows) and total-p(#rows with positive target column), and two relative values for each potential split, l and l-p (#of rows that potential goes to left split, Rl and # of positive rows that goes to left split).
+
+This idea is implemented like this: for every column we are getting all possible splits by calculating sorted frequencies from the column, as well as the frequencies from just a positive rows. We use those two vectors to form a vector of cumulative frequencies for both "all" and "just positive" vales. So at the end we are left with a vector looking like this <br> [[value1 l1 l-p1] [value2 l2 l-p2] ...]
+
+
+**value-i** - A distinct value of column<br>
+**l-i** - Number of rows that have a column value smaller than value(i)  
+**l-p-i** - Number of positive rows that have a column value smaller than value(i)
+
+After getting the vector of cumulative values calculating the compact_gini index is constant time.
+
+### Complexity and benchmarks
+
+N - #rows <br>
+M - #features <br>
+K - number of distinct values in column
+
+
+First we are going to analyze complexity of each split.<br>
+
+Since the calculating the gini index is constant time, a whole complexity adds up to computing cumulative values vector.
+
+Complexity of it is N(for mapping rows) + 2N(for getting frequencies one for positive one for all) + KLogK (for sorting the frequencies). Times the number of columns.
+
+That is in BigO notation: O(M(N + KlogK))<br>But in the worst case scenario K can be equal to N so it adds up to:
+
+#### **Time complexity: O(MNlogN)**
+
+#### Benchmarking
+
+For benchmarking we used the same dataset as well as the same maximum depth of the tree which is 6. Also, I use criterium.core quick_bench function on an apple M5 chip.
+
+
+[Results]
+
+#### Classification metrics:
+`=> {}`
+
+
+### Conclusion 
+The overall tie complexity of the algorithm is O(DMNlogN) witch is much batter then the first one. On my example its [todo] times faster. The idea of simplifying the gini formula and the implementation of it really worked out. One at this point I was keep thinking about an algorithm and one think keep striking my mind, after every split we are sorting values again and again. I saw an opportunity in this but at the time I didnt know how to implement it. It took me a time to realize the way to do it, so i did it in the next chapter.
+
+
+## Third, optimal, implemetation
