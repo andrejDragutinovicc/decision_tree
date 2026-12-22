@@ -110,16 +110,17 @@
 (defn leaf
   "Making leaf out of the remaining rows "
   [rows]
-  (let [class-count (class-counts rows)]
+  (if (empty? rows ) {}
+                   (let [class-count (class-counts rows)]
     {:leaf true :n (reduce + (vals class-count)) :prediction (when (seq class-count)
                                                               (key (apply max-key val class-count)))
-     :probability (val (apply max-key val (counter-prob class-count)))}))
+     :probability (val (apply max-key val (counter-prob class-count)))})))
 
 (defn build-tree
   "Building the tree out of the given rows"
   [rows n]
   (let [best (best-split rows)]
-    (if (or (nil? best) (>= 0.01 (:gain best)) (>= n 6))
+    (if (or (nil? best) (zero? (:gain best)) (>= n 6))
       (leaf rows)
       (let [[da ne] (split-rows (:question best) rows)]
                    {

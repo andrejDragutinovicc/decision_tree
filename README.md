@@ -37,15 +37,15 @@ Important think to mention is that algorithm use lot of extra space for splittin
 For benchmark tests we are going use a famous Titanic dataset from [GitHub](https://github.com/datasciencedojo/datasets/blob/master/titanic.csv) with maximum depth of 6. The numbers differ from the hardware, for the reference i run it on apple M5 chip and use criterium.core quick_bench function.
 
 #### Results:
-- Evaluation count : 48 in 6 samples of 8 calls.  
-- **Execution time mean : 11.837833 ms**   
-- Execution time std-deviation : 298.443852 µs  
-- Execution time lower quantile : 11.605769 ms ( 2.5%)  
-- Execution time upper quantile : 12.309528 ms (97.5%)
-- Overhead used : 1.608642 ns
+- Evaluation count : 18 in 6 samples of 3 calls.
+- **Execution time mean : 45.036892 ms**
+- Execution time std-deviation : 204.961259 µs
+- Execution time lower quantile : 44.788137 ms ( 2.5%)
+- Execution time upper quantile : 45.235018 ms (97.5%)
+- Overhead used : 1.596982 ns
 
 #### Classification metrics:
-`=> {:accuracy 0.7214, :percision 0.6364, :recall 0.7277, :f1 0.67898}`
+` =>{:accuracy 0.8122, :percision 0.7875, :recall 0.7326, :f1 0.7590}`
 
 ### Conclusion 
 This implementation follows the "book" and implements it right away with brute force. We can say that its a Inefficient way with the overall time complexity O (D*M*N^2), which is bad for usage but good for reference for next approaches.
@@ -94,15 +94,21 @@ That is in BigO notation: O(M(N + KlogK))<br>But in the worst case scenario K ca
 
 For benchmarking we used the same dataset as well as the same maximum depth of the tree which is 6. Also, I use criterium.core quick_bench function on an apple M5 chip.
 
-
-[Results]
+- Evaluation count : 204 in 6 samples of 34 calls.
+- **Execution time mean : 3.038025 ms**
+- Execution time std-deviation : 42.656650 µs
+- Execution time lower quantile : 3.005639 ms ( 2.5%)
+- Execution time upper quantile : 3.107372 ms (97.5%)
+- Overhead used : 1.596982 ns
 
 #### Classification metrics:
-`=> {}`
+`=> {:accuracy 0.8028169, :percision 0.85483871, :recall 0.6162791, :f1 0.71621621}`
 
+
+We can assume tha the metrics are almost the same as a previous, witch is expected because we didn't change the algorithm we just simplify the way we got the best split at the time. Differance between those two implementation comes from differ in the training and test sets.
 
 ### Conclusion 
-The overall tie complexity of the algorithm is O(DMNlogN) witch is much batter then the first one. On my example its [todo] times faster. The idea of simplifying the gini formula and the implementation of it really worked out. One at this point I was keep thinking about an algorithm and one think keep striking my mind, after every split we are sorting values again and again. I saw an opportunity in this but at the time I didnt know how to implement it. It took me a time to realize the way to do it, so i did it in the next chapter.
+The overall tie complexity of the algorithm is O(DMNlogN) witch is much batter then the first one. On my example its about 14 times faster. The idea of simplifying the gini formula and the implementation of it really worked out. One at this point I was keep thinking about an algorithm and one think keep striking my mind, after every split we are sorting values again and again. I saw an opportunity in this but at the time I didnt know how to implement it. It took me a time to realize the way to do it, so i did it in the next chapter.
 
 
 ## Third, optimal, implemetation

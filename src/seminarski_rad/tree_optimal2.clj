@@ -65,7 +65,7 @@
   [m column target total total-p]
   (loop [q-m nil
          l 1
-         l-p (if (= (get target (second t) ) :yes) 1 0)
+         l-p (if (= (get target (second (nth m l)) ) :yes) 1 0)
          prev-value (first (first m))
          ]
     (if (= l total)
