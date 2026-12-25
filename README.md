@@ -111,4 +111,20 @@ We can assume tha the metrics are almost the same as a previous, witch is expect
 The overall tie complexity of the algorithm is O(DMNlogN) witch is much batter then the first one. On my example its about 14 times faster. The idea of simplifying the gini formula and the implementation of it really worked out. One at this point I was keep thinking about an algorithm and one think keep striking my mind, after every split we are sorting values again and again. I saw an opportunity in this but at the time I didnt know how to implement it. It took me a time to realize the way to do it, so i did it in the next chapter.
 
 
-## Third, optimal, implemetation
+## Third, optimal, implementation
+
+### Idea
+
+As we discuss the main drawback in the previous implementation is obligation to sort the data in every split. As you can imagine there is a repeated work and we are losing the data/knollage that we sorted already in the previous iteration.
+
+Optimal idea is to avoid sorting in every iteration. In order to keep our quick way of calculating ing-gain we still need the data in the increasing array. That means that we can not avoid sorting. Obvious idea is to sort data ones and somehow keep everything in order during the training. 
+
+In order to implement this mechanism i needed to change the way of loading the data. I stopped memorizing the rows like a vector of dicts and started doing it like a M sorted vectors of values. So for every feature i keep the sorted values with duplicates. The problem that appeared is after finding best split how to split the data to keep it in sorted vector. The solution that i found is to introduce rows indexing. This way I can keep track of all id-s that goes to left split, so all the others goes to right. So when i form l, that is set of id-s that goes to left split, i can split every M features into two sorted vectors and form the data for next run in linear time.
+
+### Notation 
+
+- Mv - the representation of all data in form of dict with keys being features and values being Mi
+- Mi - the sorted vector by values, whith the id of the row that value is from. In form of vector of vectors like [value1 id1] 
+- Mil/Mir - Vectors like Mi but just with values that goes to Lieft/Right split.
+- 
+
