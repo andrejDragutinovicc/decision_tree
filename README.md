@@ -56,7 +56,8 @@ This implementation follows the "book" and implements it right away with brute f
  ### Idea
  The idea behind this implementation was to mathematically simplify gini formula in order to get better results. After multiple steps of modifying the formula I end up with this result. 
 
- [Slika iz sveske]
+![Izvodjenje](./images/slika1.0.jpg)
+![Izvodjenje](./images/slika1.jpg)
 
 This formula doesn't calculate the exact value of gini, but it gave us an opportunity to compare all splits and get the best one without splitting each one. 
 
@@ -153,7 +154,7 @@ And for the rest of the training is O(M*N) so the hole complexity of the algorit
 
 #### Time complexity in BigO notation O (M*N*LogN + M*N*D) => O (M*N*(LogN + D))
 
-This complexity seems better than the previous (O (D*M*NLogN)) but that is in the worst case scenario. In the other case the previous solution has O(D*M*N*LogK). So when we compare this two solutions we got O((D+logN)/(D*LogK)) => ![Izvodjenje](./images/Izvodjenje.pdf)
+This complexity seems better than the previous (O (D*M*NLogN)) but that is in the worst case scenario. In the other case the previous solution has O(D*M*N*LogK). So when we compare this two solutions we got O((D+logN)/(D*LogK)) => ![Izvodjenje](./images/izvodjenjePNG.png)
 
 We can see that this algorithm is better that the previous one if we have big enough K or D. So for the data sets with a lot of numerical values the implementation 3 is better or for deep tree-s. And the secound one is better if we have lot of data (N) with same values (small K)
 
