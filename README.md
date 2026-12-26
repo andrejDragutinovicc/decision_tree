@@ -20,7 +20,13 @@ Main point of this implementation is based on Gini formula and information gain.
 
 Program was finding best split by trying every possible one and calculating inf-gain.
 
-[Formula]
+```math
+Gini(R) = 1 - \sum_{i=1}^{C} p_i^2
+```
+
+```math
+InfGain(R) = Gini(R) - \left( \frac{|R_l|}{|R|} \cdot Gini(R_l) + \frac{|R_r|}{|R|} \cdot Gini(R_r) \right)
+```
 
 For one with the highest inf-gain value we use for making split/decision. Process continue in a recursive way on both sides of a split until we reach a max-depth of a tree or inf-gain is relevantly small and inefficient to do.
 
