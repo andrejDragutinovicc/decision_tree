@@ -40,14 +40,14 @@
 
 
 
-;TODO Odluciti na koji nacin skladistim surrvived da li pravim recnik ili vektor u MV
-(defn leaf [m-target]
+(defn leaf [mv]
 
-  (let [n (count m-target)
-        n-p (count (filter #(= % 1) m-target) )]
+  (let [target (data/target mv)
+        n (count ((first data/columns) mv))
+        n-p (count (filter #(= (get target (second %)) :yes) ((first data/columns) mv))) ]
 
-    (if (empty m-target) {}
-                         {:leaf true :n n :prediction (if (>= n-p (/ n 2)) 1 0) :probability (float (/ n-p n))})))
+    (if (zero? n) {}
+                         {:leaf true :n n :prediction (if (>= n-p (/ n 2)) :yes :no) :probability (float (/ n-p n))})))
 
 (defn inf-gain-compact
   "Calculating inf-gain with gini index but with simpify formula just with total, toatal+, l, l+"
@@ -61,14 +61,40 @@
        (/ (double (* r-p r-n))
           r))))
 
-(defn best-question-for-column
+
+
+
+
+(defn  count-possitive
+  "Giving number of positive in a vector gr"
+ [gr target]
+
+  (reduce (fn [acc x]
+            (if  (=  (get target (second x)) :yes)
+              (inc acc)
+              acc))0 gr) )
+
+(defn best-question-from-column-categorical
+  [m column target total total-p]
+  (reduce (fn [best gr]
+            (let [l (count gr)
+                  l-p (count-possitive gr target)]
+              (if (= l total)
+                best
+                (let [gain (inf-gain-compact total total-p l l-p)]
+                  (if (or (nil? best) (< gain (:gain best)))
+                    {:gain gain :column column :value (first (first gr))}
+                    best)))))
+          nil (partition-by first m))
+  )
+(defn best-question-for-column-numeric
   [m column target total total-p]
   (loop [q-m nil
          l 1
-         l-p (if (= (get target (second (nth m l)) ) :yes) 1 0)
+         l-p (if (= (get target (second (first m)) ) :yes) 1 0)
          prev-value (first (first m))
          ]
-    (if (= l total)
+    (if (>= l total)
       q-m
       (let
         [t (nth m l)
@@ -87,21 +113,32 @@
                            (first t))
                )))))))
 
-(defn count-positive [m]
+
+(defn best-question-for-column
+  [m column target total total-p]
+  (if (number? (first (first m)))
+    (best-question-for-column-numeric m column target total total-p)
+    (best-question-from-column-categorical m column target total total-p))
   )
+
+(defn count-positive [m target]
+  (reduce (fn [acc x]
+            (if (= (get target x) :yes)
+              (inc acc)
+              acc)) 0 (map second m)))
 
 (defn find-best-question
   [mv]
   (let [total (count ((first data/columns) mv))
-        total-p (count-positive ((first data/columns) mv))]
+        total-p (count-positive ((first data/columns) mv) (data/target mv))]
     (reduce (fn [m x]
             (let [q-m (x mv)
-                  q-t (best-question-for-column m x (data/target mv) total total-p)]
+                  q-t (best-question-for-column q-m x (data/target mv) total total-p)]
               (cond
-                (nil? q-t) q-m
-                (nil? q-m) q-t
-                (< (:gain q-m) (:gain q-t)) q-m
-                :else q-t)))  []  data/columns)))
+                (nil? q-t) m
+                (nil? m) q-t
+                (< (:gain m) (:gain q-t)) m
+                :else q-t)))  nil  data/columns)))
 
 
 
@@ -120,12 +157,8 @@
   "From question and vector m  forming set l"
   [question mi]
   (let [val (:value question)]
-    (loop [v mi
-           rez []]
-      (if (and (seq v) (= (first (first v)) val))
-        (recur (rest v)
-               (conj rez (second (first v))))
-        (set rez)))))
+    (set (map second
+              (filter (fn [x] (= (first x) val)) mi)))))
 
 
 (defn form-l [question mi]
@@ -135,18 +168,21 @@
 
 
 
+
+
 (defn split-mv
   "Returning vector in format [ {question} mvl mvr]"
-  [mv]
-(let [question (find-best-question mv)
-      l (form-l question ((:column question) mv))]
+  [mv question]
+(let [
+      l (form-l question ((:column question) mv))
+      target (data/target mv)]
       (conj (reduce (fn [[mvl mvr] x]
                   (let [mi (x mv)
                         s (split-m l mi)
                         mil (first s)
                         mir (second s)]
                        [(assoc mvl x mil) (assoc mvr x mir)] ))
-              [{} {}] data/columns) question)))
+              [{data/target target} {data/target target}] data/columns) question)))
 
 
 
@@ -156,21 +192,14 @@
   ([mv d]
    (train mv d 0))
   ([mv d i]
-   (if (or (= d i) (=  0 1))
-     ;TODO Obratiti paznju na surrvived/ target klasu
-
-     (leaf (data/target mv))
-     (let [split (split-mv mv)
-           mvl (nth split 0)
-           mvr (nth split 1)
-           question (last split)]
-
-       {
-        :n (count (data/target mv))
-        :question question
-        :left (train mvl d (inc i))
-        :right (train mvr d (inc i))
-        }))))
+   (let [question (when (< i d) (find-best-question mv))]
+     (if (nil? question)
+       (leaf mv)
+       (let [[mvl mvr] (split-mv mv question)]
+         {:n (count ((first data/columns) mv))
+          :question question
+          :yes  (train mvl d (inc i))
+          :no (train mvr d (inc i))})))))
 
 
 

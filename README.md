@@ -29,7 +29,7 @@ We will firstly analyze the time complexity of one single split of N rows M feat
 Fuction best-split takes: N*M (for gettig all distinct values from all columns) + K*M*3*N (for every potencial question, K*M, we are first spliting the rows, N, and calculating inf-gain, 2*N, one for gini (Rn) and other for gini(Rl)+ gini(Rr)). 
 
 All together adds up to N*M + K*M*3*N, whit having worst case scenario in mind K=N => TC = N*M + M*N^2. 
-#### **That is O(M*N^2) i bigO notation.**
+#### **That is O(M*N^2) in bigO notation.**
 
 Important think to mention is that algorithm use lot of extra space for splitting every question.
 
