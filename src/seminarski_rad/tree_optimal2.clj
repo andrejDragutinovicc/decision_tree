@@ -20,11 +20,19 @@
 
 
 
-(defn get-mv
-  "returning vector of m-s from rows"
-  [rows]
+(defn sort-column
+  "From rows forming sorted vector [[value id] ...] for one column"
+  [rows column]
+  (vec (sort-by first
+                (map-indexed (fn [id row] [(column row) id]) rows))))
 
-  )
+(defn get-mv
+  "From rows forming {:feature1 M1 :feature2 M2 ... :target [...]}"
+  [rows]
+  (reduce (fn [mv column]
+            (assoc mv column (sort-column rows column)))
+          {data/target (mapv data/target rows)}
+          data/columns))
 
 (defn split-m
   "Splitting Mi into Mir and Mil (right-left)"

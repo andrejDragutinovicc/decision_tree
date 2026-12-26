@@ -77,7 +77,8 @@ After getting the vector of cumulative values calculating the compact_gini index
 
 N - #rows <br>
 M - #features <br>
-K - number of distinct values in column
+K - number of distinct values in column<br>
+D - Depth of the tree
 
 
 First we are going to analyze complexity of each split.<br>
@@ -88,7 +89,7 @@ Complexity of it is N(for mapping rows) + 2N(for getting frequencies one for pos
 
 That is in BigO notation: O(M(N + KlogK))<br>But in the worst case scenario K can be equal to N so it adds up to:
 
-#### **Time complexity: O(MNlogN)**
+#### **Time complexity: O(MNlogN) for one split => O(DMNlogN) for hole tree**
 
 #### Benchmarking
 
@@ -126,5 +127,62 @@ In order to implement this mechanism i needed to change the way of loading the d
 - Mv - the representation of all data in form of dict with keys being features and values being Mi
 - Mi - the sorted vector by values, whith the id of the row that value is from. In form of vector of vectors like [value1 id1] 
 - Mil/Mir - Vectors like Mi but just with values that goes to Lieft/Right split.
-- 
+- set-l - from form-l = set of id-s that goes to left split
+
+### Implementation 
+
+First and most time consumig art of the algorithm is to form Mv. Algorithm is going throw every feature (M) and indexing rows and sorting them by value. That way we can get desired dict in form of {:column1 M1 :column2 M2...}
+
+This process takes O (MNLogN) (for every M we need to sort N values)
+
+The splitting idea after getting Mv is pretty simple. We are finding best question with the same formula as last implementation, the difference is that the values are already sorted so we dont have to pay additional LogK (logN at worst case) at every split. So we are going throw every column and finding best split for each and comparing each one to find the optimal split for hole set. Since we have a duplicates at Mi its more challenging to keep truck of the duplicates so implementations of those functions are more complex byt still in linear time.
+
+The main trick is the splitting Mv into two Mvl and Mvr after finding best question. We keep truck of the column that we got best question from lets say column i. So in order to form set of all id-s that goes left (set-l) we are going throw the Mi and memorizing all id-s that have value smaller or equal than the one in best question. This is the fastest way to for set-l. After that we are going throw every Mj and if id-j is in set-l we are putting it in Mjl otherwise in MJr. And at the end we are forming Mvl and Mvr out of all Mj=jl ad Mjr. This process is not very expensive we are just going throw every value of the set ones for finding best questio ones for splitting Mv.
+
+Other than spitting the process is similar to the previous implementations.
+
+### Complexity and benchmarks
+
+N - #rows <br>
+M - #features <br>
+K - number of distinct values in column<br>
+D - Depth of the tree
+
+As we discuss before the most expensive part is sorting in the beginning that takes O(M*N*LogN).
+And for the rest of the training is O(M*N) so the hole complexity of the algorithm is:
+
+#### Time complexity in BigO notation O (M*N*LogN + M*N*D) => O (M*N*(LogN + D))
+
+This complexity seems better than the previous (O (D*M*NLogN)) but that is in the worst case scenario. In the other case the previous solution has O(D*M*N*LogK). So when we compare this two solutions we got O((D+logN)/(D*LogK)) => ![Izvodjenje](./images/Izvodjenje.pdf)
+
+We can see that this algorithm is better that the previous one if we have big enough K or D. So for the data sets with a lot of numerical values the implementation 3 is better or for deep tree-s. And the secound one is better if we have lot of data (N) with same values (small K)
+
+
+#### Benchmarking
+
+For benchmarking we used the same dataset as well as the same maximum depth of the tree which is 6. Also, I use criterium.core quick_bench function on an apple M5 chip.
+
+- Evaluation count : 22380 in 60 samples of 373 calls.
+- **Execution time mean : 2.713241 ms**
+- Execution time std-deviation : 24.361831 µs
+- Execution time lower quantile : 2.690127 ms ( 2.5%)
+- Execution time upper quantile : 2.779180 ms (97.5%)
+- Overhead used : 1.598889 ns
+
+As we can see the results are not deffer a lot. That is because of the dataset that is trained on 499 rows with big K value only in 2 features. 
+
+
+#### Classification metrics:
+
+=> {:accuracy 0.80751173, :percision 0.868852459, :recall 0.616279, :f1 0.7210884}<br>
+As we expected the results are pretty much the same since we use same formula but different  approach.
+
+
+
+### Conclusion 
+
+In worst case scenario the third implementation is better since the complexity O(M*N*(LogN + D)) is smaller than O(D*M*N*LogN). But there are real datasets that will give worse results than the secund implementation. So in theory third implementation is the best, but in practise that might not be the case for everi data set.
+
+
+
 
