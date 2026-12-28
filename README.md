@@ -69,7 +69,7 @@ This formula doesn't calculate the exact value of gini, but it gave us an opport
 
 ### Implementation
 
-How it's done. In order to calculate the value of the split we just need to constant values, total (#total rows) and total-p(#rows with positive target column), and two relative values for each potential split, l and l-p (#of rows that potential goes to left split, Rl and # of positive rows that goes to left split).
+How it's done. In order to calculate the value of the split we just need two constant values, total (#total rows) and total-p(#rows with positive target column), and two relative values for each potential split, l and l-p (#of rows that potential goes to left split, Rl and # of positive rows that goes to left split).
 
 This idea is implemented like this: for every column we are getting all possible splits by calculating sorted frequencies from the column, as well as the frequencies from just a positive rows. We use those two vectors to form a vector of cumulative frequencies for both "all" and "just positive" vales. So at the end we are left with a vector looking like this <br> [[value1 l1 l-p1] [value2 l2 l-p2] ...]
 
@@ -191,5 +191,13 @@ As we expected the results are pretty much the same since we use same formula bu
 In worst case scenario the third implementation is better since the complexity O(M*N*(LogN + D)) is smaller than O(D*M*N*LogN). But there are real datasets that will give worse results than the secund implementation. So in theory third implementation is the best, but in practise that might not be the case for everi data set.
 
 
+## Honorable mentions 
+
+### Random sampling
+
+Splitting dataset into train and test is done by function that i wrote. I is done in a way that both train and test contains same percentage witch is important for evaluating results. Sampling formula that i used is from book [Pearls of Algorithm Engineering, prof Poalo Ferragina](https://www.cambridge.org/core/books/pearls-of-algorithm-engineering/95061352D7263CCCBD4F243018236EB2), its a book that is used in a class of Advanced algorithm engineering that i was a part of.
+
+### Comparing to a sk-learn library
 
 
+When we talk about prediction metrics they are the same in all tree implementations as well as in sk-learn library. The differance becomes noticeable in time needed for tanning. Mine two best implementations have 3.04 and 2.72ms mean time, on the other hand mean for sk-learn algorithm is 0.68ms. That is about 4-5 times faster than mine. There is probably way to speed up algorithm by using different data structures. Since the sk-learn is compiled library that is being optimized for years by the team of programmers, i am happy with the results in Clojure. I am also proud of me figuring out way to optimize algorithm and implementing it.
