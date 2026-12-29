@@ -10,7 +10,7 @@ All steps are implemented directly in this project, from loading the data, ower 
 
 ## Overview
 
-There are tree(3) different implementations of the same algorithm. From naive approach to the optimal one. Each one represent my knowledge of decision tree algorithm and Clojure in general at the time. So this shows my personal improvement with both through the time.   
+There are tree(3) different implementations of the same algorithm. From naive approach to the optimal one. Each one represent my knowledge of decision tree algorithm as well as Clojure in general at the time. So this shows my personal improvement with both through the time.   
 
 ## First, naive, Implementation
 
@@ -54,7 +54,7 @@ For benchmark tests we are going use a famous Titanic dataset from [GitHub](http
 ` =>{:accuracy 0.8122, :percision 0.7875, :recall 0.7326, :f1 0.7590}`
 
 ### Conclusion 
-This implementation follows the "book" and implements it right away with brute force. We can say that its a Inefficient way with the overall time complexity O (D*M*N^2), which is bad for usage but good for reference for next approaches.
+This implementation follows the "book" and implements it right away with brute force. We can say that its a inefficient way with the overall time complexity O (D*M*N^2), which is bad for usage but good for reference for next approaches.
 
 
 ## Secound, better, implemetation
@@ -78,7 +78,7 @@ This idea is implemented like this: for every column we are getting all possible
 **l-i** - Number of rows that have a column value smaller than value(i)  
 **l-p-i** - Number of positive rows that have a column value smaller than value(i)
 
-After getting the vector of cumulative values calculating the compact_gini index is constant time.
+After getting the vector of cumulative values calculating the compact_gini index is constant time. Farther, splitting and training tree is trivial.
 
 ### Complexity and benchmarks
 
